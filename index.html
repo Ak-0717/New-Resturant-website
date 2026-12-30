@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17251f">
+  <title>New Pearl Restaurant | Order at your table</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17251f;
+      --muted: #737c75;
+      --paper: #f7f5ef;
+      --surface: #fffefa;
+      --green: #245c43;
+      --green-dark: #194733;
+      --lime: #d7ed9b;
+      --line: #e7e5dc;
+      --orange: #e7864c;
+      --shadow: 0 16px 42px rgba(32, 45, 37, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { height: 74px; padding: 0 max(24px, calc((100vw - 1200px) / 2)); display: flex; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: var(--green); background: #e8efd9; font-size: 22px; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .button { border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 700; background: var(--green); color: white; transition: .15s ease; }
+    .button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .button.secondary { background: #eff1e9; color: var(--ink); }
+    .button.secondary:hover { background: #e3e7d9; }
+    .button.ghost { background: transparent; color: var(--green); border: 1px solid var(--line); }
+    .button.small { padding: 8px 11px; font-size: 12px; border-radius: 9px; }
+    .button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+    .page { max-width: 1200px; margin: auto; padding: 34px 24px 70px; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; min-height: 335px; overflow: hidden; border-radius: 24px; background: #dbe3ce; box-shadow: var(--shadow); }
+    .hero-copy { padding: 44px 48px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 1; }
+    .eyebrow { color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.045em; font-weight: 500; font-size: clamp(38px, 5vw, 61px); line-height: 1.02; margin: 12px 0; max-width: 540px; }
+    .hero-copy p { color: #536057; line-height: 1.65; max-width: 470px; margin: 5px 0 23px; }
+    .hero-art { min-height: 335px; background: linear-gradient(90deg, #dbe3ce 0%, transparent 25%), url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85") center / cover; }
+    .hero-row { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+    .status { display: inline-flex; gap: 7px; align-items: center; color: var(--green); font-size: 13px; font-weight: 700; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #55a875; }
+    .table-select { border: 1px solid #cfd7c5; background: rgba(255,255,255,.62); padding: 11px 14px; border-radius: 12px; color: var(--ink); font-weight: 650; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 38px 0 17px; }
+    .section-heading h2 { font: 500 31px/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.03em; margin: 0; }
+    .section-heading p { color: var(--muted); font-size: 13px; margin: 7px 0 0; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .tab { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 100px; background: var(--surface); color: #59635b; padding: 9px 15px; font-size: 13px; font-weight: 700; }
+    .tab.active { color: white; background: var(--green); border-color: var(--green); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+    .dish-card { border: 1px solid var(--line); border-radius: 17px; background: var(--surface); overflow: hidden; transition: .15s ease; }
+    .dish-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .dish-photo { height: 170px; background: #e4e6d9 center / cover; position: relative; }
+    .dish-badge { position: absolute; top: 12px; left: 12px; border-radius: 99px; padding: 6px 9px; color: var(--green); background: rgba(255,254,250,.94); font-size: 10px; text-transform: uppercase; font-weight: 800; letter-spacing: .06em; }
+    .veg-dot { width: 10px; height: 10px; border: 1.5px solid #25824c; display: inline-block; margin-right: 5px; vertical-align: -1px; position: relative; }
+    .veg-dot::after { content: ""; position: absolute; background: #25824c; border-radius: 50%; inset: 2px; }
+    .dish-info { padding: 15px; }
+    .dish-title-row { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .dish-title-row h3 { font-size: 16px; margin: 0; letter-spacing: -.02em; }
+    .price { color: var(--green); font-weight: 800; white-space: nowrap; }
+    .dish-info p { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 8px 0 14px; min-height: 38px; }
+    .dish-bottom { display: flex; align-items: center; justify-content: space-between; }
+    .rating { font-size: 11px; color: #8a7750; font-weight: 700; }
+    .order-callout { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 36px; border-radius: 18px; padding: 21px 24px; background: #e9eee1; }
+    .order-callout strong { display: block; margin-bottom: 4px; }
+    .order-callout span { font-size: 13px; color: #59635b; }
+    .footer { margin-top: 42px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 15px; }
+    .cart-fab { position: fixed; right: 24px; bottom: 24px; z-index: 6; box-shadow: 0 8px 28px rgba(25,71,51,.24); }
+    .count { display: inline-grid; place-items: center; min-width: 21px; height: 21px; border-radius: 50px; background: var(--lime); color: var(--green); font-size: 11px; margin-left: 5px; }
+    .overlay { position: fixed; inset: 0; z-index: 10; background: rgba(13,25,18,.48); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .overlay.open { display: flex; }
+    .modal { width: min(520px, 100%); max-height: min(85vh, 780px); overflow: auto; background: var(--surface); border-radius: 19px; box-shadow: 0 25px 80px rgba(0,0,0,.2); }
+    .modal.wide { width: min(1080px, 100%); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 19px 22px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; font: 500 24px Georgia, serif; }
+    .close { border: 0; background: #f1f1ea; border-radius: 9px; width: 34px; height: 34px; font-size: 20px; color: #465148; }
+    .modal-body { padding: 21px 22px; }
+    .cart-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .cart-line strong { display: block; font-size: 13px; }
+    .cart-line small { color: var(--muted); }
+    .qty { display: flex; align-items: center; gap: 8px; }
+    .qty button { border: 1px solid var(--line); width: 27px; height: 27px; border-radius: 8px; background: white; }
+    .total-row { display: flex; justify-content: space-between; margin: 14px 0; font-weight: 800; }
+    .input { width: 100%; padding: 11px 12px; border: 1px solid #deded3; border-radius: 10px; background: white; color: var(--ink); outline: none; }
+    .input:focus { border-color: #82a27a; box-shadow: 0 0 0 3px rgba(36,92,67,.1); }
+    label { display: block; font-size: 12px; font-weight: 700; color: #566058; margin: 0 0 6px; }
+    .field { margin: 12px 0; }
+    .notice { border-radius: 11px; padding: 12px 14px; background: #fff4df; color: #725523; font-size: 12px; line-height: 1.5; margin: 13px 0; }
+    .success { background: #edf5e6; color: #315a37; }
+    .admin-layout { display: grid; grid-template-columns: 200px 1fr; min-height: 540px; }
+    .admin-nav { background: #f4f4ed; padding: 15px 10px; border-right: 1px solid var(--line); }
+    .admin-nav button { width: 100%; text-align: left; border: 0; border-radius: 9px; padding: 10px 12px; margin: 2px 0; background: transparent; color: #59635b; font-size: 12px; font-weight: 700; }
+    .admin-nav button.active { background: var(--green); color: white; }
+    .admin-content { padding: 22px; min-width: 0; }
+    .admin-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .admin-title h3 { margin: 0; font: 500 25px Georgia, serif; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    .stat { border: 1px solid var(--line); border-radius: 12px; padding: 13px; background: white; }
+    .stat small { display: block; color: var(--muted); font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+    .stat strong { display: block; margin-top: 8px; font-size: 20px; }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; text-align: left; font-size: 12px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: #6b756d; background: #f6f6f0; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+    tr:last-child td { border-bottom: 0; }
+    .pill { display: inline-block; border-radius: 30px; background: #edf1e8; color: #48604d; padding: 5px 8px; font-weight: 750; font-size: 10px; text-transform: capitalize; }
+    .pill.pending, .pill.new { background: #fff1d8; color: #8c611c; }
+    .pill.preparing { background: #e8effb; color: #45618d; }
+    .pill.ready, .pill.paid { background: #e7f2e5; color: #3e7045; }
+    .pill.cancelled { background: #fae7e4; color: #9c4a3e; }
+    .inline-actions { display: flex; align-items: center; gap: 5px; }
+    .inline-actions select { min-width: 95px; border: 1px solid var(--line); border-radius: 7px; padding: 6px; background: white; font-size: 11px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .admin-card { border: 1px solid var(--line); border-radius: 12px; padding: 15px; background: white; }
+    .admin-card h4 { margin: 0 0 12px; font-size: 14px; }
+    .table-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .table-card { border: 1px solid var(--line); border-radius: 11px; text-align: center; padding: 10px; background: white; }
+    .table-card strong { display: block; font-size: 13px; }
+    .table-card img { display: block; width: min(100%, 112px); aspect-ratio: 1; margin: 8px auto; }
+    .table-card a { display: block; font-size: 10px; color: var(--green); text-decoration: none; font-weight: 800; }
+    .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 25px 10px; }
+    .toast { position: fixed; left: 50%; bottom: 22px; z-index: 20; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ink); color: white; padding: 11px 16px; border-radius: 10px; font-size: 13px; transition: .2s; box-shadow: var(--shadow); }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .category-row { display:flex; gap:7px; flex-wrap:wrap; margin-top: 10px; }
+    .category-chip { background:#f3f4ed; border-radius:30px; padding: 6px 9px; font-size:11px; display:flex; gap:8px; align-items:center; }
+    .category-chip button { border:0; color:#914a40; background:transparent; padding:0; font-weight:800; }
+    .file-input { display: none; }
+    @media (max-width: 760px) {
+      .topbar { padding: 0 16px; height: 64px; }
+      .page { padding: 19px 16px 70px; }
+      .hero { grid-template-columns: 1fr; min-height: 0; }
+      .hero-copy { padding: 30px 24px; }
+      .hero-art { min-height: 170px; grid-row: 1; background-position: center 54%; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+      .dish-photo { height: 135px; }
+      .dish-info { padding: 12px; }
+      .dish-info p { min-height: 54px; }
+      .section-heading { align-items: start; flex-direction: column; margin-top: 29px; }
+      .admin-layout { grid-template-columns: 1fr; }
+      .admin-nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; }
+      .admin-nav button { width: auto; white-space: nowrap; }
+      .admin-content { padding: 15px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .table-cards { grid-template-columns: repeat(3, 1fr); }
+      .admin-grid { grid-template-columns: 1fr; }
+      .footer { flex-direction: column; }
+      .modal.wide { width: 100%; }
+    }
+    @media (max-width: 410px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .dish-photo { height: 185px; }
+      .dish-info p { min-height: 0; }
+      .top-actions .button { padding: 9px 11px; font-size: 12px; }
+      .table-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    .order-progress { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:18px 0; }
+    .progress-step { text-align:center; color:var(--muted); font-size:11px; font-weight:700; }
+    .progress-step i { width:32px; height:32px; margin:0 auto 7px; display:grid; place-items:center; border-radius:50%; background:#eef0e9; color:#7a837b; font-style:normal; }
+    .progress-step.done { color:var(--green); }
+    .progress-step.done i { background:#e2efd9; color:var(--green); }
+    .receipt { max-width:540px; margin:auto; padding:24px; color:#202520; }
+    .receipt-head { text-align:center; border-bottom:1px dashed #c9cfc5; padding-bottom:17px; }
+    .receipt-head h2 { font:600 27px Georgia,serif; margin:0 0 7px; }
+    .receipt-head p, .receipt-note { color:#687168; font-size:12px; margin:5px 0; }
+    .receipt-meta { display:flex; justify-content:space-between; gap:12px; margin:17px 0; font-size:13px; }
+    .receipt-lines { width:100%; min-width:0; border-collapse:collapse; font-size:13px; }
+    .receipt-lines th, .receipt-lines td { padding:9px 3px; border-bottom:1px solid #eeeee9; }
+    .receipt-lines th { background:transparent; color:#5f685f; }
+    .receipt-lines td:last-child, .receipt-lines th:last-child { text-align:right; }
+    .receipt-total { display:flex; justify-content:space-between; font-size:18px; font-weight:800; border-top:1px dashed #c9cfc5; padding-top:13px; margin-top:12px; }
+    .receipt-actions { display:flex; gap:8px; margin-top:17px; }
+    .auth-box { max-width:390px; margin:5px auto; }
+    .auth-box h3 { font:500 25px Georgia,serif; margin:0 0 7px; }
+    .auth-box > p { font-size:12px; line-height:1.55; color:var(--muted); margin:0 0 16px; }
+    .auth-error { color:#a34639; font-size:12px; min-height:18px; margin:8px 0; }
+    .dish-upload-preview { width:100%; max-height:190px; object-fit:cover; border-radius:11px; margin-top:9px; background:#eef0e9; }
+    @media print {
+      body > :not(#adminModal) { display: none !important; }
+      #adminModal.open { display: block !important; position: static; padding: 0; background: white; }
+      #adminModal .modal { width: 100%; max-height: none; overflow: visible; border-radius: 0; box-shadow: none; }
+      #adminModal .modal-head, #adminModal .admin-nav, #adminModal .admin-title button { display: none; }
+      #adminModal .admin-layout { display: block; min-height: 0; }
+      #adminModal .admin-content { padding: 0; }
+      #adminModal .table-cards { grid-template-columns: repeat(5, 1fr); }
+      #adminModal .table-card a { display: none; }
+    }
+    @media print {
+      body:has(#receiptModal.open) > :not(#receiptModal) { display:none !important; }
+      #receiptModal.open { display:block !important; position:static; padding:0; background:white; }
+      #receiptModal .modal { width:100%; max-height:none; overflow:visible; border-radius:0; box-shadow:none; }
+      #receiptModal .modal-head, #receiptModal .receipt-actions { display:none; }
+      #receiptModal .modal-body { padding:0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">✦</div><div><span id="brandName">New Pearl Restaurant</span><small>North Indian · Purnia</small></div></div>
+    <div class="top-actions">
+      <button class="button secondary" id="trackOrder" style="display:none">Track order</button>
+      <button class="button ghost" id="adminOpen">Admin</button>
+      <button class="button" id="cartOpen">Your order <span class="count" id="cartCount">0</span></button>
+    </div>
+  </header>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Good food, shared well</div>
+        <h1>A little more pearl in your day.</h1>
+        <p>Freshly prepared North Indian favorites, made for slow lunches and one-more-bite dinners. Scan your table QR and order when you’re ready.</p>
+        <div class="hero-row">
+          <span class="status">Open today · 11 AM – 11 PM</span>
+          <label for="tableSelect" style="margin:0">Table</label>
+          <select class="table-select" id="tableSelect" aria-label="Select your table"></select>
+        </div>
+      </div>
+      <div class="hero-art" role="img" aria-label="Warm restaurant dining room"></div>
+    </section>
+    <section>
+      <div class="section-heading">
+        <div><h2>Our menu</h2><p>Made fresh. Served with a little extra care.</p></div>
+        <div class="tabs" id="categoryTabs"></div>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+    <section class="order-callout">
+      <div><strong>At your table, at your pace.</strong><span>Place an order here and follow its status on the kitchen screen.</span></div>
+      <button class="button" id="calloutCart">Start an order →</button>
+    </section>
+    <footer class="footer"><span id="footerAddress">New Pearl Restaurant · Purnia, Bihar</span><span>Table ordering demo · Payments are not active yet</span></footer>
+  </main>
+  <button class="button cart-fab" id="mobileCart">View order <span class="count" id="cartCountMobile">0</span></button>
+
+  <div class="overlay" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartHeading">
+    <div class="modal">
+      <div class="modal-head"><h2 id="cartHeading">Your table order</h2><button class="close" data-close="cartModal" aria-label="Close">×</button></div>
+      <div class="modal-body" id="cartContents"></div>
+    </div>
+  </div>
+  <div class="overlay" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminHeading">
+    <div class="modal wide">
+      <div class="modal-head"><h2 id="adminHeading">Restaurant admin</h2><div class="top-actions"><button class="button small secondary" id="adminLogout" style="display:none">Sign out</button><button class="close" data-close="adminModal" aria-label="Close">×</button></div></div>
+      <div class="admin-layout">
+        <nav class="admin-nav" id="adminNav" aria-label="Admin sections"></nav>
+        <div class="admin-content" id="adminContent"></div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay" id="trackingModal" role="dialog" aria-modal="true" aria-labelledby="trackingHeading">
+    <div class="modal">
+      <div class="modal-head"><h2 id="trackingHeading">Your order</h2><button class="close" data-close="trackingModal" aria-label="Close">×</button></div>
+      <div class="modal-body" id="trackingContents"></div>
+    </div>
+  </div>
+  <div class="overlay" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptHeading">
+    <div class="modal">
+      <div class="modal-head"><h2 id="receiptHeading">Payment receipt</h2><button class="close" data-close="receiptModal" aria-label="Close">×</button></div>
+      <div class="modal-body" id="receiptContents"></div>
+    </div>
+  </div>
+  <div class="overlay" id="dishModal" role="dialog" aria-modal="true" aria-labelledby="dishModalHeading">
+    <div class="modal">
+      <div class="modal-head"><h2 id="dishModalHeading">Menu item</h2><button class="close" data-close="dishModal" aria-label="Close">×</button></div>
+      <div class="modal-body" id="dishFormBody"></div>
+    </div>
+  </div>
+  <input class="file-input" id="restoreFile" type="file" accept="application/json">
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "new-pearl-restaurant-v1";
+      const DEFAULT_MENU = [
+        { id: "dish-paneer", name: "Paneer Butter Masala", category: "Mains", price: 289, description: "Soft paneer in a silky tomato and cashew gravy.", image: "photo-1631452180519-c014fe946bc7", veg: true, available: true },
+        { id: "dish-butter-chicken", name: "Butter Chicken", category: "Mains", price: 349, description: "Tandoor-kissed chicken in our signature makhani sauce.", image: "photo-1603894584373-5ac82b2ae398", veg: false, available: true },
+        { id: "dish-dal", name: "Dal Makhani", category: "Mains", price: 249, description: "Slow-cooked black lentils finished with cream and butter.", image: "photo-1546833999-b9f581a1996d", veg: true, available: true },
+        { id: "dish-biryani", name: "Chicken Biryani", category: "Rice & Biryani", price: 319, description: "Fragrant basmati, tender chicken, saffron and whole spices.", image: "photo-1563379091339-03246963d51a", veg: false, available: true },
+        { id: "dish-naan", name: "Garlic Butter Naan", category: "Breads", price: 69, description: "Tandoor-baked, brushed with butter and fresh garlic.", image: "photo-1601050690597-df0568f70950", veg: true, available: true },
+        { id: "dish-gulab", name: "Gulab Jamun", category: "Desserts", price: 99, description: "Two warm khoya dumplings, soaked in cardamom syrup.", image: "photo-1666190092159-3a4ca6b7b2c8", veg: true, available: true }
+      ];
+      const DEFAULTS = {
+        restaurant: { name: "New Pearl Restaurant", address: "Opposite Ford Co., PWD Colony, Purnia, Bihar 854301", gst: "", upi: "" },
+        categories: ["All", "Mains", "Rice & Biryani", "Breads", "Desserts"],
+        menu: DEFAULT_MENU,
+        tables: Array.from({ length: 10 }, (_, i) => ({ id: i + 1, name: `Table ${i + 1}`, active: true })),
+        orders: [],
+        adminAuth: null
+      };
+      const money = (value) => `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      const clone = (value) => JSON.parse(JSON.stringify(value));
+      let state = loadState();
+      let cart = {};
+      let activeCategory = "All";
+      let adminSection = "Dashboard";
+      let adminAuthorized = false;
+      let trackedOrderId = "";
+      let toastTimer;
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return clone(DEFAULTS);
+          const parsed = JSON.parse(saved);
+          return {
+            restaurant: { ...clone(DEFAULTS.restaurant), ...(parsed.restaurant || {}) },
+            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : clone(DEFAULTS.categories),
+            menu: Array.isArray(parsed.menu) ? parsed.menu : clone(DEFAULT_MENU),
+            tables: Array.isArray(parsed.tables) ? parsed.tables : clone(DEFAULTS.tables),
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            adminAuth: parsed.adminAuth && typeof parsed.adminAuth.username === "string" && typeof parsed.adminAuth.salt === "string" && typeof parsed.adminAuth.hash === "string" ? parsed.adminAuth : null
+          };
+        } catch (error) {
+          console.error("Could not load saved restaurant data.", error);
+          return clone(DEFAULTS);
+        }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (error) { notify("Could not save changes in this browser."); console.error("Could not save restaurant data.", error); }
+      }
+      function notify(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+      function tableNumber() {
+        const params = new URLSearchParams(location.search);
+        const requested = Number(params.get("table"));
+        return state.tables.some((table) => table.id === requested && table.active) ? requested : Number($("#tableSelect")?.value || state.tables.find((table) => table.active)?.id || 1);
+      }
+      function renderTableSelect() {
+        const select = $("#tableSelect");
+        const selected = Number(new URLSearchParams(location.search).get("table")) || Number(select.value) || 1;
+        select.innerHTML = state.tables.filter((table) => table.active).map((table) => `<option value="${table.id}">${esc(table.name)}</option>`).join("");
+        if ([...select.options].some((option) => Number(option.value) === selected)) select.value = String(selected);
+      }
+      function renderMenu() {
+        const categories = ["All", ...new Set(state.menu.map((item) => item.category).filter(Boolean))];
+        $("#categoryTabs").innerHTML = categories.map((category) => `<button class="tab ${activeCategory === category ? "active" : ""}" data-category="${esc(category)}">${esc(category)}</button>`).join("");
+        const items = state.menu.filter((item) => item.available && (activeCategory === "All" || item.category === activeCategory));
+        $("#menuGrid").innerHTML = items.length ? items.map((item) => `
+          <article class="dish-card">
+            <div class="dish-photo" style="background-image:url('${dishImage(item)}')">
+              <span class="dish-badge"><i class="veg-dot"></i>${item.veg ? "Vegetarian" : "Non-veg"}</span>
+            </div>
+            <div class="dish-info">
+              <div class="dish-title-row"><h3>${esc(item.name)}</h3><span class="price">${money(item.price)}</span></div>
+              <p>${esc(item.description)}</p>
+              <div class="dish-bottom"><span class="rating">✦ Guest favorite</span><button class="button small" data-add="${esc(item.id)}">Add +</button></div>
+            </div>
+          </article>`).join("") : `<div class="empty">No available dishes in this category right now.</div>`;
+        $("#brandName").textContent = state.restaurant.name;
+        $("#footerAddress").textContent = `${state.restaurant.name} · ${state.restaurant.address}`;
+      }
+      function dishImage(item) {
+        if (typeof item.imageData === "string" && /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/]+=*$/i.test(item.imageData)) return item.imageData;
+        return `https://images.unsplash.com/${encodeURIComponent(item.image || "photo-1546549032-9571cd6b27df")}?auto=format&fit=crop&w=700&q=80`;
+      }
+      function cartCount() { return Object.values(cart).reduce((sum, quantity) => sum + quantity, 0); }
+      function cartTotal() {
+        return Object.entries(cart).reduce((sum, [id, quantity]) => sum + (state.menu.find((item) => item.id === id)?.price || 0) * quantity, 0);
+      }
+      function renderCartButton() {
+        $("#cartCount").textContent = cartCount();
+        $("#cartCountMobile").textContent = cartCount();
+      }
+      function renderCart() {
+        const entries = Object.entries(cart).filter(([, quantity]) => quantity > 0);
+        const body = $("#cartContents");
+        if (!entries.length) {
+          body.innerHTML = `<div class="empty">Your basket is empty. Add a dish from the menu to get started.</div>`;
+          return;
+        }
+        const subtotal = cartTotal();
+        body.innerHTML = `
+          <p style="color:var(--muted);font-size:12px;margin:0 0 10px">Ordering for <strong>${esc(state.tables.find((table) => table.id === tableNumber())?.name || "your table")}</strong></p>
+          ${entries.map(([id, quantity]) => {
+            const item = state.menu.find((dish) => dish.id === id);
+            return item ? `<div class="cart-line"><div><strong>${esc(item.name)}</strong><small>${money(item.price)} each</small></div><div class="qty"><button data-qty="${esc(id)}" data-change="-1" aria-label="Remove one">−</button><strong>${quantity}</strong><button data-qty="${esc(id)}" data-change="1" aria-label="Add one">+</button></div></div>` : "";
+          }).join("")}
+          <div class="total-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+          <div class="notice"><strong>Payment:</strong> Razorpay is not connected yet. Place your order now, then pay at the restaurant. Staff can record payment after verifying it. No online payment will be taken here.</div>
+          <div class="field"><label for="customerName">Your name</label><input class="input" id="customerName" maxlength="60" placeholder="Name for the order"></div>
+          <button class="button" id="placeOrder" style="width:100%">Place order · ${money(subtotal)}</button>`;
+      }
+      function showModal(id) { $("#" + id).classList.add("open"); document.body.style.overflow = "hidden"; }
+      function hideModal(id) {
+        $("#" + id).classList.remove("open");
+        if (!$(".overlay.open")) document.body.style.overflow = "";
+      }
+      function placeOrder() {
+        const name = ($("#customerName").value || "").trim();
+        if (!name) { $("#customerName").focus(); notify("Add your name before placing the order."); return; }
+        const items = Object.entries(cart).map(([id, quantity]) => {
+          const item = state.menu.find((dish) => dish.id === id);
+          return item ? { id, name: item.name, price: item.price, quantity } : null;
+        }).filter(Boolean);
+        if (!items.length) return;
+        const order = {
+          id: `NP-${Date.now().toString().slice(-7)}`,
+          customer: name,
+          table: tableNumber(),
+          items,
+          total: items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+          status: "new",
+          paymentStatus: "pending",
+          paymentMethod: "Not paid",
+          createdAt: new Date().toISOString()
+        };
+        state.orders.unshift(order);
+        saveState();
+        cart = {};
+        renderCartButton();
+        hideModal("cartModal");
+        trackedOrderId = order.id;
+        $("#trackOrder").style.display = "inline-block";
+        const url = new URL(location.href);
+        url.searchParams.set("table", order.table);
+        url.searchParams.set("order", order.id);
+        history.replaceState(null, "", url);
+        renderTracking();
+        showModal("trackingModal");
+        notify(`Order ${order.id} sent to the kitchen.`);
+      }
+      function renderTracking() {
+        const order = state.orders.find((item) => item.id === trackedOrderId);
+        const content = $("#trackingContents");
+        if (!order) {
+          content.innerHTML = `<div class="empty">We couldn’t find that order in this browser. Orders are not synced between devices in this demo.</div>`;
+          return;
+        }
+        const stages = ["new", "preparing", "ready", "served"];
+        const stage = order.status === "cancelled" ? -1 : stages.indexOf(order.status);
+        content.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px"><div><strong>${esc(order.id)}</strong><div style="font-size:12px;color:var(--muted);margin-top:4px">Table ${esc(order.table)} · ${new Date(order.createdAt).toLocaleString()}</div></div><span class="pill ${esc(order.status)}">${esc(order.status)}</span></div>
+          ${order.status === "cancelled" ? `<div class="notice" style="margin-top:18px">This order was cancelled. Please ask restaurant staff if you need help.</div>` : `<div class="order-progress">${["Received", "Preparing", "Ready", "Served"].map((label, index) => `<div class="progress-step ${index <= stage ? "done" : ""}"><i>${index < stage ? "✓" : index + 1}</i>${label}</div>`).join("")}</div>`}
+          <div class="admin-card"><strong>Order items</strong>${order.items.map((item) => `<div class="cart-line"><div><strong>${Number(item.quantity)} × ${esc(item.name)}</strong></div><span>${money(Number(item.price) * Number(item.quantity))}</span></div>`).join("")}<div class="total-row" style="margin-bottom:0"><span>Total</span><span>${money(order.total)}</span></div></div>
+          <div class="notice ${order.paymentStatus === "paid" ? "success" : ""}" style="margin-top:14px"><strong>Payment: ${esc(order.paymentStatus === "paid" ? "Paid" : "Not paid")}</strong> · ${esc(order.paymentMethod || "Not paid")}${order.paymentStatus !== "paid" ? "<br>Pay at the restaurant counter. Online Razorpay checkout is not configured." : ""}</div>
+          ${order.paymentStatus === "paid" ? `<button class="button" data-open-receipt="${esc(order.id)}" style="width:100%">View / print receipt</button>` : ""}`;
+      }
+      function renderReceipt(orderId) {
+        const order = state.orders.find((item) => item.id === orderId);
+        if (!order || order.paymentStatus !== "paid") {
+          notify("A receipt is available after staff records verified payment.");
+          return;
+        }
+        $("#receiptContents").innerHTML = `<article class="receipt">
+          <header class="receipt-head"><h2>${esc(state.restaurant.name)}</h2><p>${esc(state.restaurant.address)}</p>${state.restaurant.gst ? `<p>GSTIN: ${esc(state.restaurant.gst)}</p>` : ""}<p><strong>PAYMENT RECEIPT · DEMO</strong></p></header>
+          <div class="receipt-meta"><span><strong>Bill:</strong> ${esc(order.id)}<br><strong>Customer:</strong> ${esc(order.customer)}<br>${new Date(order.createdAt).toLocaleString()}</span><span><strong>Table:</strong> ${esc(order.table)}<br><strong>Payment:</strong> Paid<br>${esc(order.paymentMethod || "Verified by staff")}</span></div>
+          <table class="receipt-lines"><thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>${order.items.map((item) => `<tr><td>${esc(item.name)}</td><td>${Number(item.quantity)}</td><td>${money(Number(item.price) * Number(item.quantity))}</td></tr>`).join("")}</tbody></table>
+          <div class="receipt-total"><span>Total paid</span><span>${money(order.total)}</span></div>
+          <p class="receipt-note" style="text-align:center;margin-top:18px">Thank you for visiting! This demo receipt is not a GST tax invoice.</p>
+          <div class="receipt-actions"><button class="button" data-print-receipt>Print / save PDF</button><button class="button secondary" data-close="receiptModal">Close</button></div>
+        </article>`;
+        showModal("receiptModal");
+      }
+      function passwordDigest(password, salt) {
+        const bytes = Uint8Array.from(salt.match(/.{2}/g), (byte) => parseInt(byte, 16));
+        return crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"])
+          .then((key) => crypto.subtle.deriveBits({ name: "PBKDF2", salt: bytes, iterations: 210000, hash: "SHA-256" }, key, 256))
+          .then((bits) => [...new Uint8Array(bits)].map((byte) => byte.toString(16).padStart(2, "0")).join(""));
+      }
+      function renderAdminGate(message = "") {
+        $("#adminLogout").style.display = "none";
+        const setup = !state.adminAuth;
+        $("#adminNav").innerHTML = "";
+        $("#adminContent").innerHTML = `<div class="auth-box"><h3>${setup ? "Create admin sign-in" : "Admin sign-in"}</h3><p>${setup ? "Set a username and password for this browser. This local-only demo sign-in is not production security." : "Sign in to manage restaurant orders and settings on this browser."}</p><form id="adminAuthForm"><div class="field"><label for="adminUsername">Admin username</label><input class="input" id="adminUsername" name="username" autocomplete="username" maxlength="40" required></div><div class="field"><label for="adminPassword">Password${setup ? " (8+ characters)" : ""}</label><input class="input" id="adminPassword" name="password" type="password" ${setup ? 'minlength="8" autocomplete="new-password"' : 'autocomplete="current-password"'} required></div>${setup ? `<div class="field"><label for="adminPasswordConfirm">Confirm password</label><input class="input" id="adminPasswordConfirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required></div>` : ""}<div class="auth-error" role="alert">${esc(message)}</div><button class="button" style="width:100%">${setup ? "Create admin account" : "Sign in"}</button></form></div>`;
+      }
+      const adminSections = ["Dashboard", "Orders & Kitchen", "Menu Management", "Categories", "Tables & QR", "Billing", "Settings", "Admin access", "Backup"];
+      function renderAdminNav() {
+        $("#adminNav").innerHTML = adminSections.map((section) => `<button class="${section === adminSection ? "active" : ""}" data-admin-section="${esc(section)}">${esc(section)}</button>`).join("");
+      }
+      function statsMarkup() {
+        const revenue = state.orders.filter((order) => order.paymentStatus === "paid").reduce((sum, order) => sum + Number(order.total), 0);
+        const today = new Date().toDateString();
+        const todayOrders = state.orders.filter((order) => new Date(order.createdAt).toDateString() === today).length;
+        return `<div class="stats">
+          <div class="stat"><small>Paid revenue</small><strong>${money(revenue)}</strong></div>
+          <div class="stat"><small>Orders today</small><strong>${todayOrders}</strong></div>
+          <div class="stat"><small>Menu items</small><strong>${state.menu.length}</strong></div>
+          <div class="stat"><small>Active tables</small><strong>${state.tables.filter((table) => table.active).length} / ${state.tables.length}</strong></div>
+        </div>`;
+      }
+      function orderTable(orders, showPayment = false) {
+        if (!orders.length) return `<div class="empty">No orders yet. Customer orders will show here as they arrive.</div>`;
+        return `<div class="table-wrap"><table><thead><tr><th>Order</th><th>Time / table</th><th>Items</th><th>Total</th><th>Status</th>${showPayment ? "<th>Payment</th>" : ""}<th>Update</th></tr></thead><tbody>${orders.map((order) => `<tr>
+          <td><strong>${esc(order.id)}</strong><br><span style="color:var(--muted)">${esc(order.customer)}</span></td>
+          <td>${new Date(order.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}<br>Table ${esc(order.table)}</td>
+          <td>${order.items.map((item) => `${Number(item.quantity)}× ${esc(item.name)}`).join("<br>")}</td>
+          <td>${money(order.total)}</td>
+          <td><span class="pill ${esc(order.status)}">${esc(order.status)}</span></td>
+          ${showPayment ? `<td><span class="pill ${esc(order.paymentStatus)}">${esc(order.paymentStatus)}</span><br><small>${esc(order.paymentMethod || "Not paid")}</small></td>` : ""}
+          <td><div class="inline-actions"><select aria-label="Update status" data-order-status="${esc(order.id)}">${["new", "preparing", "ready", "served", "cancelled"].map((status) => `<option value="${status}" ${status === order.status ? "selected" : ""}>${status}</option>`).join("")}</select>${showPayment ? `<select aria-label="Update payment status" data-payment-status="${esc(order.id)}"><option value="pending" ${order.paymentStatus === "pending" ? "selected" : ""}>unpaid</option><option value="paid" ${order.paymentStatus === "paid" ? "selected" : ""}>paid</option></select>${order.paymentStatus === "paid" ? `<button class="button small secondary" data-open-receipt="${esc(order.id)}">Receipt</button>` : ""}` : ""}</div></td>
+        </tr>`).join("")}</tbody></table></div>`;
+      }
+      function renderAdmin() {
+        if (!adminAuthorized) { renderAdminGate(); return; }
+        $("#adminLogout").style.display = "inline-block";
+        renderAdminNav();
+        const content = $("#adminContent");
+        const recent = state.orders.slice(0, 8);
+        if (adminSection === "Dashboard") {
+          content.innerHTML = `<div class="admin-title"><h3>Today at a glance</h3></div>${statsMarkup()}<div class="admin-card"><h4>Recent orders</h4>${orderTable(recent)}</div>`;
+        } else if (adminSection === "Orders & Kitchen") {
+          content.innerHTML = `<div class="admin-title"><h3>Orders & kitchen</h3><span class="status">Live in this browser</span></div>${orderTable(state.orders)}`;
+        } else if (adminSection === "Menu Management") {
+          content.innerHTML = `<div class="admin-title"><h3>Menu management</h3><button class="button small" data-add-dish>Add menu item</button></div><div class="table-wrap"><table><thead><tr><th>Dish</th><th>Category</th><th>Price</th><th>Availability</th><th>Actions</th></tr></thead><tbody>${state.menu.map((item) => `<tr><td><strong>${esc(item.name)}</strong><br><small>${item.veg ? "Vegetarian" : "Non-vegetarian"}</small></td><td>${esc(item.category)}</td><td>${money(item.price)}</td><td><span class="pill ${item.available ? "paid" : "cancelled"}">${item.available ? "available" : "hidden"}</span></td><td><div class="inline-actions"><button class="button small secondary" data-edit-dish="${esc(item.id)}">Edit</button><button class="button small ghost" data-delete-dish="${esc(item.id)}">Delete</button></div></td></tr>`).join("")}</tbody></table></div>`;
+        } else if (adminSection === "Categories") {
+          content.innerHTML = `<div class="admin-title"><h3>Categories</h3></div><div class="admin-card"><h4>Add a category</h4><form id="categoryForm" style="display:flex;gap:8px"><input class="input" name="category" maxlength="40" placeholder="e.g. Starters" required><button class="button small">Add</button></form><div class="category-row">${state.categories.filter((cat) => cat !== "All").map((cat) => `<span class="category-chip">${esc(cat)} <button aria-label="Delete ${esc(cat)}" data-delete-category="${esc(cat)}">×</button></span>`).join("")}</div><p style="color:var(--muted);font-size:11px;margin:15px 0 0">Categories with menu items cannot be removed. Reassign or delete those items first.</p></div>`;
+        } else if (adminSection === "Tables & QR") {
+          content.innerHTML = `<div class="admin-title"><h3>Tables & QR codes</h3><button class="button small secondary" data-print-qr>Print table QR sheet</button></div><div class="notice">QR links use this site’s current address. Host the site on a public HTTPS URL before printing; QR images are generated by QRServer.</div><div class="table-cards">${state.tables.map((table) => {
+            const url = new URL(location.href);
+            url.searchParams.set("table", table.id);
+            const qr = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(url.href)}`;
+            return `<div class="table-card"><strong>${esc(table.name)}</strong><img loading="lazy" src="${qr}" alt="QR code for ${esc(table.name)}"><label style="display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px"><input type="checkbox" data-table-active="${table.id}" ${table.active ? "checked" : ""}> Active</label><a href="${qr}" target="_blank" rel="noopener">Open QR image ↗</a></div>`;
+          }).join("")}</div>`;
+        } else if (adminSection === "Billing") {
+          const paid = state.orders.filter((order) => order.paymentStatus === "paid");
+          const unpaid = state.orders.filter((order) => order.paymentStatus !== "paid");
+          content.innerHTML = `<div class="admin-title"><h3>Billing & payments</h3></div>${statsMarkup()}<div class="notice"><strong>Razorpay: not connected.</strong> Customers can pay at the restaurant. Staff may record payment here only after verifying cash/UPI/card receipt independently; that unlocks a printable demo receipt. No online payment is taken by this website.</div><div class="admin-card"><h4>Payment ledger · ${paid.length} paid / ${unpaid.length} unpaid</h4>${orderTable(state.orders, true)}</div>`;
+        } else if (adminSection === "Settings") {
+          content.innerHTML = `<div class="admin-title"><h3>Restaurant settings</h3></div><form id="settingsForm"><div class="admin-grid"><div class="admin-card"><div class="field"><label>Restaurant name</label><input class="input" name="name" maxlength="80" required value="${esc(state.restaurant.name)}"></div><div class="field"><label>Address</label><textarea class="input" name="address" rows="3" maxlength="240">${esc(state.restaurant.address)}</textarea></div></div><div class="admin-card"><div class="field"><label>GST number (optional)</label><input class="input" name="gst" maxlength="20" value="${esc(state.restaurant.gst)}" placeholder="GSTIN"></div><div class="field"><label>UPI ID (for display/setup)</label><input class="input" name="upi" maxlength="100" value="${esc(state.restaurant.upi)}" placeholder="restaurant@upi"></div><div class="notice">Saving an UPI ID does not activate payments. Real Razorpay checkout requires an account, a backend order/signature endpoint, and server-side secret-key storage.</div></div></div><button class="button" style="margin-top:13px">Save settings</button></form>`;
+        } else if (adminSection === "Admin access") {
+          content.innerHTML = `<div class="admin-title"><h3>Admin access</h3></div><div class="admin-card"><p style="font-size:12px;color:var(--muted)">Signed in as <strong>${esc(state.adminAuth?.username || "")}</strong>. Changing credentials applies on this browser.</p><form id="changeAdminForm"><div class="field"><label>Current password</label><input class="input" name="current" type="password" autocomplete="current-password" required></div><div class="field"><label>New username</label><input class="input" name="username" maxlength="40" value="${esc(state.adminAuth?.username || "")}" autocomplete="username" required></div><div class="field"><label>New password (8+ characters)</label><input class="input" name="password" type="password" minlength="8" autocomplete="new-password" required></div><button class="button">Update sign-in</button></form><div class="notice">This static website stores a password hash in this browser, but has no server-side access control. Use a secured backend before putting real restaurant data online.</div></div>`;
+        } else {
+          content.innerHTML = `<div class="admin-title"><h3>Backup & restore</h3></div><div class="admin-grid"><div class="admin-card"><h4>Export restaurant data</h4><p style="font-size:12px;color:var(--muted);line-height:1.55">Download your menu, table setup, settings and order records as a JSON backup.</p><button class="button small" data-export>Download backup</button></div><div class="admin-card"><h4>Restore from backup</h4><p style="font-size:12px;color:var(--muted);line-height:1.55">Restoring replaces the current data in this browser. Export a backup first if you need to keep it.</p><button class="button small secondary" data-restore>Choose backup file</button></div></div><div class="notice" style="margin-top:14px">Data is stored in this browser only. It is not shared across devices and this demo has no staff login or cloud database.</div>`;
+        }
+      }
+      function openDishForm(id = "") {
+        const item = state.menu.find((dish) => dish.id === id);
+        $("#dishModalHeading").textContent = item ? "Edit menu item" : "Add menu item";
+        const previewImage = item ? dishImage(item) : "";
+        $("#dishFormBody").innerHTML = `<form id="dishForm" data-id="${esc(id)}" data-image-data="${esc(item?.imageData || "")}"><div class="field"><label>Dish name</label><input class="input" name="name" maxlength="80" required value="${esc(item?.name || "")}"></div><div class="admin-grid"><div class="field"><label>Category</label><select class="input" name="category">${state.categories.filter((cat) => cat !== "All").map((category) => `<option ${category === item?.category ? "selected" : ""}>${esc(category)}</option>`).join("")}</select></div><div class="field"><label>Price (₹)</label><input class="input" name="price" type="number" min="0" step="1" required value="${esc(item?.price ?? "")}"></div></div><div class="field"><label>Description</label><textarea class="input" name="description" rows="2" maxlength="200">${esc(item?.description || "")}</textarea></div><div class="field"><label for="dishImageFile">Upload menu image</label><input class="input" id="dishImageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><small style="display:block;color:var(--muted);font-size:11px;margin-top:5px">JPG, PNG, or WebP · up to 8 MB. Image is resized before saving.</small><img id="dishImagePreview" class="dish-upload-preview" src="${esc(previewImage)}" alt="Menu item image preview" ${previewImage ? "" : "hidden"}><button class="button small secondary" id="removeDishImage" type="button" style="margin-top:8px" ${item?.imageData ? "" : "hidden"}>Remove uploaded image</button></div><div class="field"><label>Fallback photo ID (used when no uploaded image)</label><input class="input" name="image" value="${esc(item?.image || "photo-1546549032-9571cd6b27df")}"></div><div style="display:flex;gap:18px;margin:12px 0"><label><input type="checkbox" name="veg" ${item?.veg !== false ? "checked" : ""}> Vegetarian</label><label><input type="checkbox" name="available" ${item?.available !== false ? "checked" : ""}> Available</label></div><button class="button">Save dish</button></form>`;
+        showModal("dishModal");
+      }
+      async function resizeMenuImage(file) {
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(file.type)) throw new Error("Choose a JPG, PNG, or WebP image.");
+        if (file.size > 8 * 1024 * 1024) throw new Error("Image must be 8 MB or smaller.");
+        const bitmap = await createImageBitmap(file);
+        try {
+          const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Image resizing is not supported in this browser.");
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL("image/jpeg", 0.82);
+        } finally {
+          bitmap.close();
+        }
+      }
+      function downloadBackup() {
+        const { adminAuth, ...backup } = state;
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `new-pearl-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 500);
+        notify("Backup downloaded.");
+      }
+
+      $("#categoryTabs").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-category]");
+        if (!button) return;
+        activeCategory = button.dataset.category;
+        renderMenu();
+      });
+      $("#menuGrid").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-add]");
+        if (!button) return;
+        const item = state.menu.find((dish) => dish.id === button.dataset.add);
+        if (!item) return;
+        cart[item.id] = (cart[item.id] || 0) + 1;
+        renderCartButton();
+        notify(`${item.name} added to your order.`);
+      });
+      $("#tableSelect").addEventListener("change", () => {
+        const url = new URL(location.href);
+        url.searchParams.set("table", $("#tableSelect").value);
+        history.replaceState(null, "", url);
+      });
+      ["cartOpen", "mobileCart", "calloutCart"].forEach((id) => $("#" + id).addEventListener("click", () => { renderCart(); showModal("cartModal"); }));
+      $("#trackOrder").addEventListener("click", () => { renderTracking(); showModal("trackingModal"); });
+      $("#cartContents").addEventListener("click", (event) => {
+        const quantityButton = event.target.closest("[data-qty]");
+        if (quantityButton) {
+          const id = quantityButton.dataset.qty;
+          cart[id] = Math.max(0, (cart[id] || 0) + Number(quantityButton.dataset.change));
+          if (!cart[id]) delete cart[id];
+          renderCartButton();
+          renderCart();
+        }
+        if (event.target.closest("#placeOrder")) placeOrder();
+      });
+      $("#adminOpen").addEventListener("click", () => {
+        if (adminAuthorized) renderAdmin(); else renderAdminGate();
+        showModal("adminModal");
+      });
+      $("#adminLogout").addEventListener("click", () => {
+        adminAuthorized = false;
+        renderAdminGate();
+        notify("Signed out of admin.");
+      });
+      document.addEventListener("click", (event) => {
+        const close = event.target.closest("[data-close]");
+        const receipt = event.target.closest("[data-open-receipt]");
+        if (close && close.dataset.close) hideModal(close.dataset.close);
+        if (receipt) renderReceipt(receipt.dataset.openReceipt);
+        if (event.target.closest("[data-print-receipt]")) window.print();
+      });
+      $$(".overlay").forEach((overlay) => overlay.addEventListener("click", (event) => { if (event.target === overlay) hideModal(overlay.id); }));
+      $$("[data-close]").forEach((button) => button.addEventListener("click", () => hideModal(button.dataset.close)));
+      document.addEventListener("keydown", (event) => { if (event.key === "Escape") $$(".overlay.open").forEach((overlay) => hideModal(overlay.id)); });
+
+      $("#adminNav").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-admin-section]");
+        if (!button) return;
+        adminSection = button.dataset.adminSection;
+        renderAdmin();
+      });
+      $("#adminContent").addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-edit-dish]");
+        const remove = event.target.closest("[data-delete-dish]");
+        const deleteCategory = event.target.closest("[data-delete-category]");
+        if (event.target.closest("[data-add-dish]")) openDishForm();
+        if (edit) openDishForm(edit.dataset.editDish);
+        if (remove) {
+          const item = state.menu.find((dish) => dish.id === remove.dataset.deleteDish);
+          if (item && confirm(`Delete ${item.name}?`)) {
+            state.menu = state.menu.filter((dish) => dish.id !== item.id);
+            delete cart[item.id];
+            saveState(); renderMenu(); renderAdmin(); renderCartButton();
+          }
+        }
+        if (deleteCategory) {
+          const category = deleteCategory.dataset.deleteCategory;
+          if (state.menu.some((item) => item.category === category)) { notify("Reassign or delete this category’s menu items first."); return; }
+          state.categories = state.categories.filter((item) => item !== category);
+          saveState(); renderMenu(); renderAdmin();
+        }
+        if (event.target.closest("[data-export]")) downloadBackup();
+        if (event.target.closest("[data-restore]")) $("#restoreFile").click();
+        if (event.target.closest("[data-print-qr]")) window.print();
+      });
+      $("#adminContent").addEventListener("change", (event) => {
+        const status = event.target.closest("[data-order-status]");
+        const payment = event.target.closest("[data-payment-status]");
+        const table = event.target.closest("[data-table-active]");
+        if (status) {
+          const order = state.orders.find((item) => item.id === status.dataset.orderStatus);
+          if (order) order.status = status.value;
+          saveState(); renderAdmin(); renderTracking(); notify("Order status updated.");
+        }
+        if (payment) {
+          const order = state.orders.find((item) => item.id === payment.dataset.paymentStatus);
+          if (order) { order.paymentStatus = payment.value; order.paymentMethod = payment.value === "paid" ? "Manually recorded" : "Not paid"; }
+          saveState(); renderAdmin(); renderTracking(); notify("Payment record updated.");
+        }
+        if (table) {
+          const target = state.tables.find((item) => item.id === Number(table.dataset.tableActive));
+          if (target) target.active = table.checked;
+          saveState(); renderTableSelect(); renderAdmin();
+        }
+      });
+      $("#adminContent").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (event.target.id === "adminAuthForm") {
+          const form = event.target;
+          const data = new FormData(form);
+          const username = String(data.get("username") || "").trim();
+          const password = String(data.get("password") || "");
+          try {
+            if (!state.adminAuth) {
+              const confirmation = String(data.get("confirm") || "");
+              if (!username || password.length < 8 || password !== confirmation) {
+                renderAdminGate(password !== confirmation ? "Passwords do not match." : "Use a username and a password with at least 8 characters.");
+                return;
+              }
+              const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+              state.adminAuth = { username, salt, hash: await passwordDigest(password, salt) };
+              saveState();
+              adminAuthorized = true;
+              adminSection = "Dashboard";
+              renderAdmin();
+              notify("Admin sign-in created for this browser.");
+              return;
+            }
+            if (username.toLowerCase() !== state.adminAuth.username.toLowerCase() || await passwordDigest(password, state.adminAuth.salt) !== state.adminAuth.hash) {
+              renderAdminGate("Username or password is incorrect.");
+              return;
+            }
+            adminAuthorized = true;
+            adminSection = "Dashboard";
+            renderAdmin();
+          } catch (error) {
+            renderAdminGate("Could not verify credentials in this browser.");
+            console.error("Admin credential operation failed.", error);
+          }
+          return;
+        }
+        if (event.target.id === "categoryForm") {
+          const category = new FormData(event.target).get("category").trim();
+          if (!category || category.toLowerCase() === "all" || state.categories.some((item) => item.toLowerCase() === category.toLowerCase())) { notify("Enter a new category name."); return; }
+          state.categories.push(category);
+          saveState(); renderAdmin(); renderMenu(); notify("Category added.");
+        }
+        if (event.target.id === "settingsForm") {
+          const data = new FormData(event.target);
+          state.restaurant = { name: String(data.get("name")).trim(), address: String(data.get("address")).trim(), gst: String(data.get("gst")).trim(), upi: String(data.get("upi")).trim() };
+          saveState(); renderMenu(); renderAdmin(); notify("Restaurant settings saved.");
+        }
+        if (event.target.id === "changeAdminForm") {
+          const form = event.target;
+          const data = new FormData(form);
+          const currentPassword = String(data.get("current") || "");
+          const username = String(data.get("username") || "").trim();
+          const password = String(data.get("password") || "");
+          try {
+            if (await passwordDigest(currentPassword, state.adminAuth.salt) !== state.adminAuth.hash) { notify("Current password is incorrect."); return; }
+            if (!username || password.length < 8) { notify("Use a username and password with at least 8 characters."); return; }
+            const salt = [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+            state.adminAuth = { username, salt, hash: await passwordDigest(password, salt) };
+            saveState(); renderAdmin(); notify("Admin sign-in updated.");
+          } catch (error) {
+            notify("Could not update admin credentials.");
+            console.error("Admin credential update failed.", error);
+          }
+        }
+      });
+      $("#dishFormBody").addEventListener("submit", (event) => {
+        if (event.target.id !== "dishForm") return;
+        event.preventDefault();
+        const form = event.target;
+        const data = new FormData(form);
+        const item = {
+          id: form.dataset.id || `dish-${Date.now()}`,
+          name: String(data.get("name")).trim(),
+          category: String(data.get("category") || "Mains"),
+          price: Number(data.get("price")),
+          description: String(data.get("description")).trim(),
+          image: String(data.get("image")).trim(),
+          imageData: form.dataset.imageData || state.menu.find((dish) => dish.id === form.dataset.id)?.imageData || "",
+          veg: form.elements.veg.checked,
+          available: form.elements.available.checked
+        };
+        if (!item.name || !Number.isFinite(item.price) || item.price < 0) { notify("Enter a valid dish name and price."); return; }
+        const index = state.menu.findIndex((dish) => dish.id === item.id);
+        if (index >= 0) state.menu[index] = item; else state.menu.push(item);
+        if (!state.categories.includes(item.category)) state.categories.push(item.category);
+        saveState(); renderMenu(); renderAdmin(); hideModal("dishModal"); notify("Menu item saved.");
+      });
+      $("#dishFormBody").addEventListener("change", async (event) => {
+        if (event.target.id !== "dishImageFile") return;
+        const file = event.target.files?.[0];
+        if (!file) return;
+        try {
+          const data = await resizeMenuImage(file);
+          const form = event.target.form;
+          form.dataset.imageData = data;
+          const preview = $("#dishImagePreview");
+          preview.src = data;
+          preview.hidden = false;
+          $("#removeDishImage").hidden = false;
+          notify("Image ready. Save the menu item to keep it.");
+        } catch (error) {
+          event.target.value = "";
+          notify(error.message || "Could not read this image.");
+        }
+      });
+      $("#dishFormBody").addEventListener("click", (event) => {
+        if (!event.target.closest("#removeDishImage")) return;
+        const form = $("#dishForm");
+        form.dataset.imageData = "";
+        const preview = $("#dishImagePreview");
+        preview.src = `https://images.unsplash.com/${encodeURIComponent(form.elements.image.value || "photo-1546549032-9571cd6b27df")}?auto=format&fit=crop&w=700&q=80`;
+        preview.hidden = false;
+        $("#dishImageFile").value = "";
+        $("#removeDishImage").hidden = true;
+      });
+      $("#restoreFile").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        try {
+          const candidate = JSON.parse(await file.text());
+          if (!candidate.restaurant || !Array.isArray(candidate.menu) || !Array.isArray(candidate.categories) || !Array.isArray(candidate.tables) || !Array.isArray(candidate.orders)) throw new Error("Backup structure is invalid.");
+          if (!confirm("Replace the current menu, settings, tables and orders with this backup?")) return;
+          state = { ...candidate, adminAuth: state.adminAuth };
+          saveState(); renderTableSelect(); renderMenu(); renderAdmin(); notify("Backup restored.");
+        } catch (error) {
+          notify("Could not restore that backup file.");
+          console.error("Backup restore failed.", error);
+        } finally { event.target.value = ""; }
+      });
+
+      renderTableSelect();
+      renderMenu();
+      renderCartButton();
+      const initialOrderId = new URLSearchParams(location.search).get("order");
+      if (initialOrderId) {
+        trackedOrderId = initialOrderId;
+        $("#trackOrder").style.display = "inline-block";
+        renderTracking();
+        showModal("trackingModal");
+      }
+      window.addEventListener("storage", (event) => {
+        if (event.key !== STORAGE_KEY || !event.newValue) return;
+        state = loadState();
+        renderMenu();
+        renderTableSelect();
+        if ($("#trackingModal").classList.contains("open")) renderTracking();
+        if ($("#adminModal").classList.contains("open") && adminAuthorized) renderAdmin();
+      });
+      if (new URLSearchParams(location.search).has("table")) {
+        const table = Number(new URLSearchParams(location.search).get("table"));
+        if (state.tables.some((item) => item.id === table && item.active)) $("#tableSelect").value = String(table);
+      }
+    })();
+  </script>
+</body>
+</html>
